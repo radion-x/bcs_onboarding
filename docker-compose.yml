@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: bcs_onboarding_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bcs_onboarding
+      POSTGRES_USER: bcs_user
+      POSTGRES_PASSWORD: bcs_password_123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/prisma/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - bcs_network
+
+  # Adminer (Database Management UI)
+  adminer:
+    image: adminer:latest
+    container_name: bcs_onboarding_adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    networks:
+      - bcs_network
+    depends_on:
+      - postgres
+
+  # pgAdmin (Alternative Database Management)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: bcs_onboarding_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@bcsrental.com
+      PGADMIN_DEFAULT_PASSWORD: admin_password_123
+    ports:
+      - "5050:80"
+    networks:
+      - bcs_network
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+
+networks:
+  bcs_network:
+    driver: bridge
